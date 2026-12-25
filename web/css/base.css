@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  color-scheme: dark;
+  --ink: #101016;
+  --panel: #15151d;
+  --line: #2b2b38;
+  --text: #eeedf6;
+  --muted: #a5a4b8;
+  --dim: #838299;
+  --lilac: #bda9ff;
+  --mono: 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, 'Liberation Mono', monospace;
+  font: 14px/1.5 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: var(--text);
+  background: var(--ink);
+}
+body, h1, h2, p, pre { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+button, .primary, .secondary, i, summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+button, summary, select, input[role=switch] { cursor: pointer; }
+button {
+  padding: 0 12px;
+  min-height: 34px;
+  gap: 7px;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: background-color .14s, color .14s, box-shadow .14s;
+}
+button:disabled { opacity: .42; cursor: default; }
+button:not(:disabled):hover, .icon[aria-expanded=true] { color: var(--text); background-color: #2b2b39; }
+button:not(:disabled):active { transform: scale(.967); }
+:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+input:focus, textarea:focus, #screen:focus { outline: none; }
+svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+i { font-style: normal; font-size: 18px; }
+.icon { width: 34px; height: 34px; padding: 0; color: var(--muted); }
+.primary { font-weight: 650; color: #211838; background-color: var(--lilac); }
+.primary:not(:disabled):hover { background-color: #cdbdff; color: #211838; box-shadow: 0 0 22px #a483ff24; }
+.secondary { border: 1px solid #3a394a; background: #222230; }
+.brand { display: flex; align-items: center; font-size: 20px; font-weight: 670; letter-spacing: -.6px; }
+.brand span { color: var(--lilac); margin-left: .26em; font-weight: 500; }
+.brand img { margin-right: 10px; }
+code, pre, kbd { font-family: var(--mono); }
+* { scrollbar-color: #373747 transparent; scrollbar-width: thin; }
+::selection { background: #6850b9; color: #fff; }

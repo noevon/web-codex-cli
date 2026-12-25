@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#101016">
+  <title>WezTerm Remote</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/login.css">
+  <link rel="stylesheet" href="/css/workspace.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script type="module" src="/js/app.mjs"></script>
+</head>
+<body>
+  <main id="login" hidden>
+    <div class="connect-card">
+      <div class="landscape">
+        <div class="brand"><img src="/assets/mark.svg" width="38" height="38" alt="">WezTerm<span>Remote</span></div>
+        <div class="address"><i data-icon="monitor"></i><span id="address"></span></div>
+      </div>
+      <form id="loginForm" class="credentials">
+        <h1>连接终端</h1>
+        <p>输入主机上的访问密钥，连接到 WezTerm。</p>
+        <label for="token">访问密钥</label>
+        <div class="key-field">
+          <i data-icon="key"></i>
+          <input id="token" type="password" placeholder="输入或粘贴密钥" required maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none">
+          <button type="button" id="reveal" class="icon" title="显示密钥"><i data-icon="eye"></i></button>
+        </div>
+        <div role="alert" id="loginError"></div>
+        <button type="submit" class="primary" id="connect">连接<i data-icon="arrowRight"></i></button>
+        <details>
+          <summary><i data-icon="help"></i>如何获取访问密钥？</summary>
+          <p>在主机上打开 WezTerm，启动 <code>wezremote.exe</code>，复制启动窗口里的密钥。若设置过 <code>WEZREMOTE_TOKEN</code>，请使用该值。</p>
+        </details>
+      </form>
+    </div>
+  </main>
+
+  <div id="workspace" hidden>
+    <button id="shade" aria-label="收起窗格列表" tabindex="-1"></button>
+    <aside id="sidebar">
+      <div class="brand"><img src="/assets/mark.svg" width="34" height="34" alt="">WezTerm<span>Remote</span></div>
+      <div class="section-head">
+        <h2>终端窗格 <span id="count">0</span></h2>
+        <button class="icon" id="newTab" data-action="tab" title="新建标签页"><i data-icon="plus"></i></button>
+      </div>
+      <nav aria-label="终端窗格" id="panes"></nav>
+      <div class="scene"></div>
+      <div class="host">
+        <i data-icon="monitor"></i>
+        <div><strong id="hostname">WezTerm</strong><small id="endpoint"></small></div>
+        <button class="icon" id="logout" title="断开连接并退出"><i data-icon="logout"></i></button>
+      </div>
+    </aside>
+    <main id="terminal">
+      <header>
+        <button id="toggleSidebar" aria-controls="sidebar" title="切换窗格列表" class="icon"><i data-icon="sidebar"></i></button>
+        <span class="divider"></span>
+        <div class="title-group">
+          <h1 id="paneTitle">WezTerm</h1><span id="paneId"></span>
+          <span class="dimensions" id="dimensions"></span>
+        </div>
+        <div id="state"><span></span><b>连接中</b></div>
+        <button class="icon" id="settings" title="显示设置"><i data-icon="settings"></i></button>
+      </header>
+      <div class="toolbar">
+        <div id="location"><i data-icon="folder"></i><span id="cwd"></span></div>
+        <div class="tools">
+          <button class="icon" data-action="right" title="向右拆分窗格"><i data-icon="splitX"></i></button>
+          <button class="icon" data-action="bottom" title="向下拆分窗格"><i data-icon="splitY"></i></button>
+          <span class="divider"></span>
+          <button class="icon" id="refresh" title="立即刷新"><i data-icon="refresh"></i></button>
+          <button class="icon" id="copy" title="复制当前输出"><i data-icon="copy"></i></button>
+          <button class="icon" id="expand" title="进入全屏"><i data-icon="expand"></i></button>
+          <button id="more" class="icon" title="更多操作" aria-expanded="false"><i data-icon="more"></i></button>
+          <div class="popover" id="menu" hidden>
+            <button data-action="activate"><i data-icon="focus"></i>在主机聚焦窗格</button>
+            <button data-action="zoom"><i data-icon="zoom"></i><span>在主机缩放窗格</span></button>
+            <button id="pause"><i data-icon="pause"></i><span>暂停自动刷新</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="screen-area">
+        <div id="screen" tabindex="0" role="region" aria-label="终端输出，点击后可直接输入">
+          <pre id="output" dir="ltr" translate="no"></pre>
+        </div>
+        <div class="empty" hidden id="empty">
+          <i data-icon="terminal"></i><h2 id="emptyTitle"></h2>
+          <p id="emptyMessage"></p>
+          <button id="retry" class="secondary">刷新窗格</button>
+        </div>
+        <button class="secondary" id="follow" hidden><i data-icon="arrowDown"></i>回到底部</button>
+        <div class="direct" id="directHint" hidden><i data-icon="keyboard"></i>直接输入 · Shift + Tab 返回输入框</div>
+        <div role="status" id="toast" hidden></div>
+      </div>
+
+      <div class="dock">
+        <div class="keys" aria-label="快捷按键">
+          <button data-key="interrupt" title="中断">Ctrl+C</button>
+          <button data-key="clear" title="清屏">Ctrl+L</button>
+          <button data-key="esc">Esc</button>
+          <button data-key="tab">Tab</button>
+          <button data-key="up" title="上"><i data-icon="arrowUp"></i></button>
+          <button data-key="down" title="下"><i data-icon="arrowDown"></i></button>
+          <button data-key="left" title="左"><i data-icon="arrowLeft"></i></button>
+          <button data-key="right" title="右"><i data-icon="arrowRight"></i></button>
+          <button data-key="backspace" title="退格"><i data-icon="backspace"></i></button>
+          <button data-key="enter" title="发送回车">Enter<i data-icon="enter"></i></button>
+        </div>
+        <form id="compose">
+          <i data-icon="prompt"></i>
+          <textarea rows="1" id="command" aria-label="输入命令" placeholder="输入命令…" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off"></textarea>
+          <button id="paste" type="button" title="只发送文本，不附加回车 (Alt + Enter)">仅输入</button>
+          <button class="primary" type="submit" id="send">发送<i data-icon="send"></i></button>
+        </form>
+        <div class="hints">
+          <span><kbd>Enter</kbd> 发送　<kbd>Shift + Enter</kbd> 换行</span>
+          <span id="syncInfo"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="preferences">
+    <div class="dialog-title"><h2>显示设置</h2><button class="icon" id="closeSettings" title="关闭"><i data-icon="x"></i></button></div>
+    <label>终端字号 <span class="stepper">
+      <button class="icon" id="smaller" title="减小字号"><i data-icon="minus"></i></button>
+      <output id="fontSize"></output>
+      <button class="icon" id="larger" title="增大字号"><i data-icon="plus"></i></button>
+    </span></label>
+    <label>刷新间隔 <select id="interval">
+      <option value="400">0.4 秒</option><option value="1000">1 秒</option>
+      <option value="2000">2 秒</option><option value="5000">5 秒</option>
+    </select></label>
+    <label>回看历史 <select id="history">
+      <option value="0">仅当前屏幕</option><option value="100">100 行</option>
+      <option value="300">300 行</option><option value="1000">1000 行</option>
+    </select></label>
+    <label>自动换行<input type="checkbox" id="wrap" role="switch"></label>
+    <p>在电脑上点击终端输出区，可直接发送按键。输入中文或编辑多行命令时，请使用底部输入框。</p>
+    <button id="reset" class="secondary">恢复默认设置</button>
+  </dialog>
+</body>
+</html>

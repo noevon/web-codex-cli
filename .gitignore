@@ -1,0 +1,5 @@
+/wezremote
+/wezremote.exe
+*.test
+*.pem
+*.key

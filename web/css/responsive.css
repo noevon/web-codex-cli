@@ -1,0 +1,50 @@
+@media (min-width: 881px) {
+  #workspace.collapsed #sidebar { display: none; }
+}
+@media (max-width: 880px) {
+  #sidebar { position: absolute; inset: 0 auto 0 0; width: min(82%, 292px); z-index: 6; display: none; }
+  .opened #sidebar { display: flex; }
+  .opened #shade { display: block; position: absolute; inset: 0; z-index: 5; border-radius: 0; }
+  .credentials { padding: 34px; }
+  .landscape { padding: 40px 24px; }
+}
+@media (max-width: 720px) {
+  #login { padding: 20px; }
+  .connect-card { display: block; width: min(428px, 100%); min-height: 0; border-radius: 17px; }
+  .landscape { padding: 20px 22px; height: clamp(166px, 54vw, 232px); position: relative; background-image: linear-gradient(#15151de6, transparent 39%), url(/assets/night.svg); background-position: center 46%; }
+  .landscape .brand { font-size: 20px; text-shadow: 0 2px 7px #15151d; }
+  .landscape .brand img { width: 30px; height: 30px; }
+  .address { display: none; }
+  .credentials { padding: 25px 24px 28px; }
+  .credentials h1 { font-size: 22px; }
+  .credentials label, details { margin-top: 17px; }
+  .credentials p { font-size: 13px; }
+  #token, textarea { font-size: 16px; }
+  header { min-height: 55px; padding: 0 11px; gap: 10px; }
+  header .divider, .dimensions, .hints, .direct { display: none; }
+  .title-group { gap: 7px; }
+  .title-group h1 { font-size: 15px; }
+  #state b, #paneId { font-size: 12px; }
+  .toolbar { margin: 0 9px 0 16px; min-height: 44px; gap: 0; }
+  #location { font-size: 12px; gap: 6px; }
+  .tools { gap: 0; }
+  .tools .divider { margin: 0 3px; }
+  #screen { padding: 15px 16px; }
+  .dock { padding: 4px 12px max(env(safe-area-inset-bottom), 12px); }
+  #compose { padding: 7px; gap: 5px; }
+  #compose > i { font-size: 18px; }
+  .keys { padding-bottom: 10px; }
+  .keys button { min-height: 34px; padding: 0 10px; }
+  #send { padding: 0 12px; }
+}
+@media (max-height: 590px) {
+  .scene, .hints { display: none; }
+  header, #sidebar .brand { min-height: 45px; }
+  .toolbar { min-height: 38px; }
+  .dock { padding-top: 0; padding-bottom: 6px; }
+  .empty i { display: none; }
+  #screen { padding-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
